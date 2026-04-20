@@ -1,0 +1,179 @@
+public class Login {
+
+    private String username;
+    private String password;
+    private String cellPhoneNumber;
+    private String firstName;
+    private String lastName;
+
+    // Constructor
+    public Login(String username, String password, String cellPhoneNumber, String firstName, String lastName) {
+        this.username = username;
+        this.password = password;
+        this.cellPhoneNumber = cellPhoneNumber;
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
+
+    // Username: 1-5 chars, must contain _, must have at least 1 letter/number
+    public boolean checkUserName() {
+        if (username == null) return false;
+        String regex = "^(?=.*[A-Za-z0-9])(?=.*_)[A-Za-z0-9_]{1,5}$";
+        return Pattern.matches(regex, username);
+    }
+
+    // Password: 8+ chars, 1 uppercase, 1 number, 1 special char, no spaces
+    public boolean checkPasswordComplexity() {
+        if (password == null) return false;
+        String regex = "^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+=\\[\\]{};':\"\\\\|,.<>/?-])[A-Za-z0-9!@#$%^&*()_+=\\[\\]{};':\"\\\\|,.<>/?-]{8,}$";
+        return Pattern.matches(regex, password);
+    }
+
+    // Cell phone: +27 followed by 6,7,8 + 8 digits. Total 12 chars.
+    public boolean checkCellPhoneNumber() {
+        if (cellPhoneNumber == null) return false;
+        String regex = "^\\+27[678]\\d{8}$";
+        return Pattern.matches(regex, cellPhoneNumber);
+
+public class Main {
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        System.out.println("=== Registration ===");
+
+        System.out.print("Enter first name: ");
+        String firstName = input.nextLine();
+
+        System.out.print("Enter last name: ");
+        String lastName = input.nextLine();
+
+        System.out.print("Enter username: ");
+        String username = input.nextLine();
+
+        System.out.print("Enter password: ");
+        String password = input.nextLine();
+
+        System.out.print("Enter cell phone number (+27...): ");
+        String phone = input.nextLine();
+
+        Login user = new Login(username, password, phone, firstName, lastName);
+
+        String registrationMessage = user.registerUser();
+        System.out.println(registrationMessage);
+
+        if (!registrationMessage.equals("User successfully registered.")) {
+            System.out.println("Registration failed. Exiting...");
+            input.close();
+            return;
+        }
+
+        System.out.println("\n=== Login ===");
+
+        System.out.print("Enter username: ");
+        String loginUsername = input.nextLine();
+
+        System.out.print("Enter password: ");
+        String loginPassword = input.nextLine();
+
+        boolean loginSuccess = user.loginUser(loginUsername, loginPassword);
+
+        System.out.println(user.returnLoginStatus(loginSuccess));
+
+        input.close();
+    }
+}
+
+public class LoginTest {
+
+    @Test
+    public void testValidUsername() {
+        Login user = new Login("Kyl_1", "Password1!", "+27838968976", "Kyle", "Smith");
+        assertTrue(user.checkUserName());
+    }
+
+    @Test
+    public void testInvalidUsername() {
+        Login user = new Login("Kyle!!!!!", "Password1!", "+27838968976", "Kyle", "Smith");
+        assertFalse(user.checkUserName());
+    }
+
+    @Test
+    public void testUsernameOnlyUnderscore() {
+        Login user = new Login("_", "Password1!", "+27838968976", "Test", "User");
+        assertFalse(user.checkUserName());
+    }
+
+    @Test
+    public void testUsernameNull() {
+        Login user = new Login(null, "Password1!", "+27838968976", "Test", "User");
+        assertFalse(user.checkUserName());
+    }
+
+    @Test
+    public void testValidPassword() {
+        Login user = new Login("Kyl_1", "Ch&&sec@ke99!", "+27838968976", "Kyle", "Smith");
+        assertTrue(user.checkPasswordComplexity());
+    }
+
+    @Test
+    public void testInvalidPassword() {
+        Login user = new Login("Kyl_1", "password", "+27838968976", "Kyle", "Smith");
+        assertFalse(user.checkPasswordComplexity());
+    }
+
+    @Test
+    public void testPasswordWithSpace() {
+        Login user = new Login("Kyl_1", "Pass word1!", "+27838968976", "Test", "User");
+        assertFalse(user.checkPasswordComplexity());
+    }
+
+    @Test
+    public void testValidPhoneNumber() {
+        Login user = new Login("Kyl_1", "Password1!", "+27838968976", "Kyle", "Smith");
+        assertTrue(user.checkCellPhoneNumber());
+    }
+
+    @Test
+    public void testInvalidPhoneNumber() {
+        Login user = new Login("Kyl_1", "Password1!", "08966553", "Kyle", "Smith");
+        assertFalse(user.checkCellPhoneNumber());
+    }
+
+    @Test
+    public void testPhoneStartsWithZero() {
+        Login user = new Login("Kyl_1", "Password1!", "+27038968976", "Test", "User");
+        assertFalse(user.checkCellPhoneNumber());
+    }
+
+    @Test
+    public void testPhoneNull() {
+        Login user = new Login("Kyl_1", "Password1!", null, "Test", "User");
+        assertFalse(user.checkCellPhoneNumber());
+    }
+
+    @Test
+    public void testLoginSuccess() {
+        Login user = new Login("Kyl_1", "Password1!", "+27838968976", "Kyle", "Smith");
+        assertTrue(user.loginUser("Kyl_1", "Password1!"));
+    }
+
+    @Test
+    public void testLoginFail() {
+        Login user = new Login("Kyl_1", "Password1!", "+27838968976", "Kyle", "Smith");
+        assertFalse(user.loginUser("wrong", "wrong"));
+    }
+
+    @Test
+    public void testLoginWithNullStored() {
+        Login user = new Login(null, null, "+27838968976", "Kyle", "Smith");
+        assertFalse(user.loginUser("Kyl_1", "Password1!"));
+    }
+
+    @Test
+    public void testReturnLoginStatusMessage() {
+        Login user = new Login("Kyl_1", "Password1!", "+27838968976", "Kyle", "Smith");
+        String expected = "Welcome Kyle Smith it is great to see you again";
+        assertEquals(expected, user.returnLoginStatus(true));
+    }
+}
